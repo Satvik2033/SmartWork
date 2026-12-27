@@ -1,0 +1,2 @@
+{"id":1,"employeeId":3,"delta":100,"source":"CERTIFICATION","referenceId":1,"occurredAt":"2026-12-27T14:45:53.675085800Z"}
+{"id":2,"employeeId":3,"delta":-100,"source":"REDEMPTION","referenceId":1,"occurredAt":"2026-12-27T14:47:39.196283200Z"}
