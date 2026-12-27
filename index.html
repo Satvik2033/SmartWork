@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f3">
+  <title>SmartWork | People and performance</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192a25;
+      --muted: #73817b;
+      --line: #e4ebe6;
+      --green: #196b50;
+      --green-dark: #12553f;
+      --wash: #f3f6f3;
+      --surface: #fff;
+      --red: #a33c35;
+      --shadow: 0 12px 35px #18352c0a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--wash); font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .login-screen { display: grid; min-height: 100vh; place-items: center; padding: 22px; background: radial-gradient(ellipse at 50% 0, #e0efe5, transparent 55%), var(--wash); }
+    .login-card { width: min(420px, 100%); padding: 34px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 760; letter-spacing: -.04em; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: #fff; background: var(--green); font-size: 17px; }
+    .login-card h1 { margin: 30px 0 5px; font-size: 27px; letter-spacing: -.05em; }
+    .login-card > p { margin: 0 0 20px; color: var(--muted); }
+    label { display: block; margin: 13px 0 6px; color: #59655e; font-size: 12px; font-weight: 650; }
+    input, textarea, select { width: 100%; min-height: 41px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; outline: none; color: var(--ink); background: #fff; }
+    textarea { min-height: 86px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: #74a88d; box-shadow: 0 0 0 3px #196b5012; }
+    .primary, .secondary, .danger, .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 13px; border: 0; border-radius: 8px; font-weight: 650; transition: .15s ease; }
+    .primary { color: #fff; background: var(--green); }
+    .primary:hover { background: var(--green-dark); }
+    .secondary { border: 1px solid var(--line); color: var(--ink); background: #fff; }
+    .secondary:hover, .quiet:hover { border-color: #bdc9c0; background: #f5f8f5; }
+    .danger { color: var(--red); background: #fbefee; }
+    .quiet { min-height: 32px; padding: 6px 9px; border: 1px solid transparent; color: #43544c; background: transparent; }
+    .full { width: 100%; margin-top: 17px; }
+    .message { min-height: 20px; margin: 10px 0 0; color: var(--red); font-size: 12px; }
+    .login-hint { margin-top: 20px; padding: 11px 12px; border-radius: 9px; color: #5d6c63; background: #f3f7f3; font-size: 11px; }
+    .app { display: grid; min-height: 100vh; grid-template-columns: 235px 1fr; }
+    aside { display: flex; flex-direction: column; padding: 25px 16px; border-right: 1px solid var(--line); background: #fff; }
+    aside .brand { padding: 0 8px 28px; }
+    .nav-label { padding: 13px 10px 6px; color: #9aa69f; font-size: 10px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+    nav { display: grid; gap: 4px; }
+    .nav-link { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 8px; color: #52625a; background: transparent; text-align: left; }
+    .nav-link:hover { background: #f4f7f4; }
+    .nav-link.active { color: var(--green-dark); background: #eaf3ec; font-weight: 700; }
+    .nav-icon { width: 20px; color: #769083; text-align: center; }
+    .aside-bottom { margin-top: auto; padding: 14px 8px 0; border-top: 1px solid var(--line); }
+    .user-name { font-weight: 700; }
+    .user-role { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .logout { margin-top: 12px; color: #66756d; font-size: 12px; }
+    main { min-width: 0; padding: 30px clamp(18px, 4vw, 52px) 55px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 28px; }
+    .page-title { margin: 0; font-size: 25px; letter-spacing: -.05em; }
+    .page-subtitle { margin: 4px 0 0; color: var(--muted); }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .content { max-width: 1150px; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 18px; }
+    .stat, .panel { border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); }
+    .stat { padding: 17px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value { margin-top: 7px; font-size: 25px; font-weight: 750; letter-spacing: -.05em; }
+    .panel { padding: 19px; margin-bottom: 16px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .panel-title { margin: 0; font-size: 15px; font-weight: 720; }
+    .panel-note { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 9px; margin-bottom: 14px; }
+    .toolbar .field { min-width: 150px; }
+    .toolbar label { margin-top: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 11px; border-bottom: 1px solid var(--line); color: #819087; font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 12px 11px; border-bottom: 1px solid #edf1ee; vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .empty { padding: 32px 15px; color: var(--muted); text-align: center; }
+    .badge { display: inline-flex; padding: 4px 8px; border-radius: 99px; color: #59685f; background: #eff3f0; font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .badge.PENDING, .badge.NEW, .badge.OPEN { color: #79631c; background: #f8f2db; }
+    .badge.APPROVED, .badge.HIRED, .badge.CLOSED, .badge.FULFILLED { color: #22684c; background: #e8f3eb; }
+    .badge.REJECTED { color: #98443b; background: #faecea; }
+    .badge.IN_PROGRESS, .badge.INTERVIEW, .badge.OFFER { color: #315d8b; background: #eaf1f9; }
+    .actions { display: flex; justify-content: flex-end; gap: 4px; white-space: nowrap; }
+    .filter-grid { display: grid; grid-template-columns: 2fr repeat(4, minmax(105px, 1fr)) auto; gap: 8px; align-items: end; }
+    .filter-grid label { margin-top: 0; }
+    .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .modal { width: min(560px, calc(100% - 28px)); max-height: 90vh; padding: 0; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 20px 80px #12261d33; }
+    .modal::backdrop { background: #14231d77; backdrop-filter: blur(2px); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 17px 20px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .modal-form { max-height: calc(90vh - 60px); overflow: auto; padding: 8px 20px 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+    .form-grid .wide { grid-column: 1 / -1; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin: 15px 0; color: #59655e; }
+    .check-row input { width: auto; min-height: auto; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 17px; }
+    .loading { padding: 25px; color: var(--muted); }
+    .points { color: var(--green); font-weight: 750; }
+    .detail { color: var(--muted); font-size: 12px; }
+    @media (max-width: 950px) {
+      .app { grid-template-columns: 195px 1fr; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .app { display: block; }
+      aside { position: sticky; z-index: 3; top: 0; flex-direction: row; align-items: center; gap: 9px; padding: 10px 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      aside .brand { flex-shrink: 0; padding: 0 8px 0 0; }
+      .nav-label, .aside-bottom { display: none; }
+      nav { display: flex; gap: 4px; }
+      .nav-link { width: auto; padding: 8px; white-space: nowrap; }
+      .nav-icon { width: auto; }
+      main { padding: 22px 14px 40px; }
+      .page-title { font-size: 22px; }
+      .split { grid-template-columns: 1fr; }
+      .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-grid .search-wide { grid-column: 1 / -1; }
+    }
+    @media (max-width: 400px) {
+      .cards { gap: 8px; }
+      .stat { padding: 12px; }
+      .stat-value { font-size: 21px; }
+      .nav-link { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="login-screen">
+    <form class="login-card" id="login-form">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">S</span> SmartWork</div>
+      <h1>Welcome back</h1>
+      <p>Sign in to your people and performance workspace.</p>
+      <label for="login-email">Work email</label>
+      <input id="login-email" name="email" type="email" autocomplete="username" required>
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <button class="primary full" type="submit">Sign in</button>
+      <p class="message" id="login-message" role="status" aria-live="polite"></p>
+      <div class="login-hint">First run: <strong>admin@smartwork.local</strong> / <strong>ChangeMe123!</strong><br>Change the default password using the <code>ADMIN_PASSWORD</code> environment variable before startup.</div>
+    </form>
+  </section>
+
+  <div class="app hidden" id="app">
+    <aside>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">S</span> SmartWork</div>
+      <div class="nav-label">Workspace</div>
+      <nav id="navigation"></nav>
+      <div class="aside-bottom">
+        <div class="user-name" id="user-name"></div>
+        <div class="user-role" id="user-role"></div>
+        <button class="quiet logout" id="password-button" type="button">Change password</button>
+        <button class="quiet logout" id="logout-button" type="button">Sign out</button>
+      </div>
+    </aside>
+    <main>
+      <div class="topline">
+        <div>
+          <div class="eyebrow">People. Progress. Recognition.</div>
+          <h1 class="page-title" id="page-title">Overview</h1>
+          <p class="page-subtitle" id="page-subtitle"></p>
+        </div>
+      </div>
+      <section class="content" id="content"><div class="loading">Loading your workspace...</div></section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="modal">
+    <div class="modal-head"><h2 id="modal-title"></h2><button class="quiet" type="button" id="modal-close" aria-label="Close">×</button></div>
+    <form class="modal-form" id="modal-form"></form>
+  </dialog>
+
+  <script>
+    const state = { token: sessionStorage.getItem("smartwork-token"), user: null, page: "overview" };
+    const content = document.querySelector("#content");
+    const modal = document.querySelector("#modal");
+    const statusOptions = ["NEW", "SCREENING", "INTERVIEW", "OFFER", "HIRED", "REJECTED"];
+    const candidateStatuses = ["NEW", "SCREENING", "INTERVIEW", "OFFER", "HIRED", "REJECTED"];
+    const ticketStatuses = ["OPEN", "IN_PROGRESS", "CLOSED"];
+    const achievementTypes = ["CERTIFICATION", "EXTRA_TICKET", "TIMELY_DELIVERY", "CLIENT_APPRECIATION", "MANAGER_APPRECIATION"];
+
+    const navItems = {
+      ADMIN: [
+        ["overview", "Overview", "⌂"], ["candidates", "Candidates", "◎"], ["employees", "Employees", "♙"],
+        ["tickets", "Tickets", "▤"], ["achievements", "Achievements", "✦"], ["rules", "Point rules", "⚙"],
+        ["rewards", "Rewards", "◇"], ["redemptions", "Redemptions", "⇄"],
+        ["leaderboard", "Leaderboard", "♛"], ["reports", "Reports", "▥"]
+      ],
+      MANAGER: [
+        ["overview", "Overview", "⌂"], ["team", "My team", "♙"], ["tickets", "Tickets", "▤"],
+        ["achievements", "Achievements", "✦"], ["ratings", "Team ratings", "★"],
+        ["rewards", "Rewards", "◇"], ["leaderboard", "Leaderboard", "♛"], ["reports", "Reports", "▥"]
+      ],
+      EMPLOYEE: [
+        ["overview", "Overview", "⌂"], ["tickets", "My tickets", "▤"], ["my-rating", "My rating", "★"],
+        ["achievements", "My achievements", "✦"], ["rewards", "Rewards", "◇"],
+        ["leaderboard", "Leaderboard", "♛"], ["reports", "My reports", "▥"]
+      ]
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    async function api(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (state.token) headers.Authorization = `Bearer ${state.token}`;
+      const response = await fetch(path, {
+        ...options, headers,
+        body: options.body && typeof options.body !== "string" ? JSON.stringify(options.body) : options.body
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 401 && state.token) signOut(false);
+        throw new Error(result.error || `Request failed (${response.status})`);
+      }
+      return result;
+    }
+
+    function badge(value) {
+      return `<span class="badge ${escapeHtml(value)}">${escapeHtml(String(value).replaceAll("_", " "))}</span>`;
+    }
+
+    function table(headers, rows, emptyText = "Nothing to show yet.") {
+      if (!rows.length) return `<div class="empty">${escapeHtml(emptyText)}</div>`;
+      return `<div class="table-wrap"><table><thead><tr>${headers.map(item => `<th>${escapeHtml(item)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    }
+
+    function panel(title, inner, note = "") {
+      return `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">${escapeHtml(title)}</h2>${note ? `<p class="panel-note">${escapeHtml(note)}</p>` : ""}</div></div>${inner}</section>`;
+    }
+
+    function errorPanel(error) {
+      return `<section class="panel"><strong>Could not load this view</strong><p class="detail">${escapeHtml(error.message || error)}</p></section>`;
+    }
+
+    function actionButton(action, id, label, style = "quiet", extra = "") {
+      return `<button class="${style}" type="button" data-action="${escapeHtml(action)}" data-id="${escapeHtml(id)}" ${extra}>${escapeHtml(label)}</button>`;
+    }
+
+    async function enterApp(employee) {
+      state.user = employee;
+      document.querySelector("#login-screen").classList.add("hidden");
+      document.querySelector("#app").classList.remove("hidden");
+      document.querySelector("#user-name").textContent = employee.fullName;
+      document.querySelector("#user-role").textContent = employee.role.toLowerCase();
+      document.querySelector("#navigation").innerHTML = navItems[employee.role].map(([key, label, icon]) =>
+        `<button class="nav-link ${key === state.page ? "active" : ""}" data-page="${key}" type="button"><span class="nav-icon">${icon}</span>${label}</button>`
+      ).join("");
+      await showPage(state.page);
+    }
+
+    async function signOut(callApi = true) {
+      if (callApi && state.token) {
+        try { await api("/api/logout", { method: "POST" }); } catch (_) { /* session is discarded locally */ }
+      }
+      sessionStorage.removeItem("smartwork-token");
+      state.token = null;
+      state.user = null;
+      document.querySelector("#app").classList.add("hidden");
+      document.querySelector("#login-screen").classList.remove("hidden");
+    }
+
+    async function showPage(page) {
+      state.page = page;
+      const active = navItems[state.user.role].find(item => item[0] === page);
+      if (!active) page = state.user.role === "ADMIN" ? "overview" : state.user.role === "MANAGER" ? "overview" : "overview";
+      state.page = page;
+      const item = navItems[state.user.role].find(entry => entry[0] === page);
+      document.querySelector("#page-title").textContent = item[1];
+      document.querySelector("#page-subtitle").textContent = ({
+        overview: "A clear view of work, recognition, and what comes next.",
+        candidates: "Manage your hiring pipeline and find candidates across multiple criteria.",
+        employees: "Manage employee records and reporting relationships.",
+        team: "Your direct reports and their current work.",
+        tickets: "Assigned work, due dates, and delivery progress.",
+        achievements: "Submit, review, and recognize verified contributions.",
+        ratings: "Private performance metrics for your direct reports.",
+        "my-rating": "Your manager's private performance feedback.",
+        rules: "The same transparent award values apply to every employee.",
+        rewards: "Use earned points for available products and gift cards.",
+        redemptions: "Track and fulfill employee reward requests.",
+        leaderboard: "Recognition points earned during the selected period.",
+        reports: "Weekly, monthly, and yearly work and points summaries."
+      })[page] || "";
+      document.querySelectorAll(".nav-link").forEach(button =>
+        button.classList.toggle("active", button.dataset.page === page));
+      content.innerHTML = `<div class="loading">Loading...</div>`;
+      try {
+        switch (page) {
+          case "overview": await renderOverview(); break;
+          case "candidates": await renderCandidates(); break;
+          case "employees": case "team": await renderEmployees(); break;
+          case "tickets": await renderTickets(); break;
+          case "achievements": await renderAchievements(); break;
+          case "ratings": await renderRatings(); break;
+          case "my-rating": await renderMyRating(); break;
+          case "rules": await renderRules(); break;
+          case "rewards": await renderRewards(); break;
+          case "redemptions": await renderRedemptions(); break;
+          case "leaderboard": await renderLeaderboard(); break;
+          case "reports": await renderReport(); break;
+          default: content.innerHTML = `<div class="empty">This workspace view is not available.</div>`;
+        }
+      } catch (error) {
+        content.innerHTML = errorPanel(error);
+      }
+    }
+
+    async function renderOverview() {
+      const [tickets, balance, leaderboard, report] = await Promise.all([
+        api("/api/tickets"), api("/api/points/balance"), api("/api/leaderboard?period=monthly"),
+        api("/api/reports?period=weekly")
+      ]);
+      let rating = null;
+      if (state.user.role === "EMPLOYEE") {
+        try { rating = await api("/api/ratings/me"); } catch (_) { /* an unrated employee sees a prompt */ }
+      }
+      const closed = tickets.filter(ticket => ticket.status === "CLOSED").length;
+      const pending = tickets.filter(ticket => ticket.status !== "CLOSED").length;
+      const stats = [
+        ["Open tickets", pending], ["Closed tickets", closed],
+        ["Points balance", balance.balance], ["This week", `${report.pointsEarned} pts`]
+      ];
+      if (rating) stats[2] = ["Manager rating", `${rating.overall.toFixed(1)} / 5`];
+      const top = leaderboard.slice(0, 5).map((entry, index) =>
+        `<tr><td>${index + 1}</td><td>${escapeHtml(entry.name)}</td><td class="points">${entry.points}</td></tr>`);
+      content.innerHTML = `<div class="cards">${stats.map(([label, value]) => `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`).join("")}</div>
+        <div class="split">${panel("My assigned tickets", table(["Ticket", "Due", "Status"], tickets.slice(0, 5).map(ticket =>
+          `<tr><td>${escapeHtml(ticket.title)}</td><td>${escapeHtml(ticket.dueDate || "—")}</td><td>${badge(ticket.status)}</td></tr>`), "No tickets assigned."))}
+          ${panel("Monthly leaderboard", table(["Rank", "Employee", "Points"], top), "Points shown are earned awards; redemptions do not reduce leaderboard standings.")}</div>`;
+    }
+
+    async function renderCandidates(filters = "") {
+      if (state.user.role === "ADMIN") {
+        content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Candidate pipeline</h2><p class="panel-note">Search and combine filters to narrow the hiring pipeline.</p></div><button class="primary" data-action="new-candidate">Add candidate</button></div>
+          <form class="filter-grid" id="candidate-filters">
+            <div class="search-wide"><label>Search name, email, skills</label><input name="search" value="${escapeHtml(new URLSearchParams(filters).get("search") || "")}" placeholder="e.g. Java engineer"></div>
+            <div><label>Status</label><select name="status"><option value="">Any status</option>${candidateStatuses.map(s => `<option ${new URLSearchParams(filters).get("status") === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+            <div><label>Location</label><input name="location" value="${escapeHtml(new URLSearchParams(filters).get("location") || "")}" placeholder="Location"></div>
+            <div><label>Target role</label><input name="targetRole" value="${escapeHtml(new URLSearchParams(filters).get("targetRole") || "")}" placeholder="Role"></div>
+            <div><label>Min years</label><input type="number" min="0" name="minExperience" value="${escapeHtml(new URLSearchParams(filters).get("minExperience") || "")}"></div>
+            <div><label>Max years</label><input type="number" min="0" name="maxExperience" value="${escapeHtml(new URLSearchParams(filters).get("maxExperience") || "")}"></div>
+            <button class="secondary" type="submit">Apply filters</button>
+          </form><div id="candidate-results" class="loading">Loading candidates...</div></section>`;
+      } else {
+        content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Candidate pipeline</h2></div></div><div id="candidate-results" class="loading">Loading candidates...</div></section>`;
+      }
+      const query = filters ? `?${filters}` : "";
+      const candidates = await api("/api/candidates" + query);
+      document.querySelector("#candidate-results").innerHTML = table(
+        ["Candidate", "Target role", "Location", "Experience", "Status", "Actions"],
+        candidates.map(candidate => `<tr><td><strong>${escapeHtml(candidate.fullName)}</strong><div class="detail">${escapeHtml(candidate.email)}</div></td>
+          <td>${escapeHtml(candidate.targetRole)}</td><td>${escapeHtml(candidate.location || "—")}</td>
+          <td>${candidate.experienceYears} yrs</td><td>${badge(candidate.status)}</td>
+          <td><div class="actions">${state.user.role === "ADMIN" ? actionButton("edit-candidate", candidate.id, "Edit") + actionButton("delete-candidate", candidate.id, "Delete", "danger") : "—"}</div></td></tr>`),
+        "No candidates match these filters.");
+    }
+
+    async function renderEmployees() {
+      const employees = await api("/api/employees");
+      const admin = state.user.role === "ADMIN";
+      content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">${admin ? "Employee directory" : "My team"}</h2><p class="panel-note">${admin ? "Create accounts, define roles, and assign managers." : "Only your direct reports are shown."}</p></div>${admin ? `<button class="primary" data-action="new-employee">Add employee</button>` : ""}</div>
+        ${table(["Employee", "Title", "Role", "Manager", "Status", "Actions"],
+          employees.map(employee => {
+            const manager = employees.find(item => item.id === employee.managerId);
+            const actions = admin ? `<div class="actions">${actionButton("edit-employee", employee.id, "Edit")}${actionButton("deactivate-employee", employee.id, "Deactivate", "danger")}</div>` : "—";
+            return `<tr><td><strong>${escapeHtml(employee.fullName)}</strong><div class="detail">${escapeHtml(employee.email)}</div></td>
+              <td>${escapeHtml(employee.title)}</td><td>${badge(employee.role)}</td>
+              <td>${escapeHtml(manager ? manager.fullName : "—")}</td><td>${employee.active ? badge("ACTIVE") : badge("INACTIVE")}</td><td>${actions}</td></tr>`;
+          }), "No active employees found.")}</section>`;
+    }
+
+    async function renderTickets() {
+      const [tickets, employees] = await Promise.all([
+        api("/api/tickets"),
+        state.user.role === "EMPLOYEE" ? Promise.resolve([]) : api("/api/employees")
+      ]);
+      const canAssign = state.user.role !== "EMPLOYEE";
+      content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">${state.user.role === "EMPLOYEE" ? "My tickets" : "Ticket board"}</h2><p class="panel-note">Closing a ticket awards the shared, admin-configured ticket points.</p></div>${canAssign ? `<button class="primary" data-action="new-ticket">Assign ticket</button>` : ""}</div>
+        ${table(["Ticket", "Assigned to", "Due date", "Status", "Actions"], tickets.map(ticket => {
+          const assignee = employees.find(item => item.id === ticket.assignedTo);
+          const options = ticketStatuses.map(status => `<option value="${status}" ${ticket.status === status ? "selected" : ""}>${status.replaceAll("_", " ")}</option>`).join("");
+          const controls = ticket.status === "CLOSED" ? badge(ticket.status) :
+            `<select class="ticket-status" data-id="${ticket.id}">${options}</select><button class="quiet" data-action="save-ticket-status" data-id="${ticket.id}">Save</button>`;
+          return `<tr><td><strong>${escapeHtml(ticket.title)}</strong><div class="detail">${escapeHtml(ticket.description || "")}</div></td>
+            <td>${escapeHtml(assignee ? assignee.fullName : "Employee #" + ticket.assignedTo)}</td><td>${escapeHtml(ticket.dueDate || "—")}</td>
+            <td>${badge(ticket.status)}</td><td><div class="actions">${controls}</div></td></tr>`;
+        }), "No tickets to display.")}</section>`;
+    }
+
+    async function renderAchievements() {
+      const params = state.user.role === "ADMIN" ? "?status=PENDING" : "";
+      const achievements = await api("/api/achievements" + params);
+      const admin = state.user.role === "ADMIN";
+      const employeeName = async (id) => id;
+      const rows = achievements.map(item => `<tr><td>${escapeHtml(item.type.replaceAll("_", " "))}</td>
+        <td>${escapeHtml(item.details)}${item.evidence ? `<div class="detail">${escapeHtml(item.evidence)}</div>` : ""}</td>
+        <td>${admin ? `#${item.employeeId}` : ""}</td><td>${badge(item.status)}</td>
+        <td>${item.awardedPoints ? `<span class="points">+${item.awardedPoints}</span>` : "—"}</td>
+        <td><div class="actions">${admin && item.status === "PENDING" ? actionButton("approve-achievement", item.id, "Approve", "primary") + actionButton("reject-achievement", item.id, "Reject", "danger") : ""}</div></td></tr>`);
+      content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">${admin ? "Pending verification" : "Achievement submissions"}</h2><p class="panel-note">${admin ? "Verify evidence manually before approving a shared points award." : "Submit a contribution with evidence; points remain pending until an administrator approves."}</p></div>${!admin ? `<button class="primary" data-action="new-achievement">Submit achievement</button>` : ""}</div>
+        ${table(["Category", "Details and evidence", admin ? "Employee" : "", "Status", "Points", "Review"], rows, admin ? "No achievements are waiting for review." : "No achievement submissions yet.")}</section>`;
+    }
+
+    async function renderRatings() {
+      const employees = await api("/api/employees");
+      const reports = employees.filter(item => item.id !== state.user.id);
+      const rows = await Promise.all(reports.map(async employee => {
+        let rating = null;
+        try { rating = await api(`/api/ratings/${employee.id}`); } catch (error) {
+          if (!String(error.message).includes("No manager rating")) throw error;
+        }
+        return `<tr><td><strong>${escapeHtml(employee.fullName)}</strong><div class="detail">${escapeHtml(employee.title)}</div></td>
+          <td>${rating ? `${rating.overall.toFixed(1)} / 5` : "Not rated"}</td>
+          <td>${rating ? escapeHtml(rating.updatedAt.slice(0, 10)) : "—"}</td>
+          <td><div class="actions">${actionButton("edit-rating", employee.id, rating ? "Update" : "Add rating")}</div></td></tr>`;
+      }));
+      content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Direct report ratings</h2><p class="panel-note">Managers can only view and update ratings for their own direct reports.</p></div></div>${table(["Employee", "Overall", "Last updated", "Actions"], rows)}</section>`;
+    }
+
+    async function renderMyRating() {
+      try {
+        const rating = await api("/api/ratings/me");
+        const metrics = [["Quality", rating.quality], ["Reliability", rating.reliability], ["Communication", rating.communication], ["Delivery", rating.delivery]];
+        content.innerHTML = `<div class="cards"><div class="stat"><div class="stat-label">Overall score</div><div class="stat-value">${rating.overall.toFixed(1)} <span class="detail">/ 5</span></div></div>${metrics.map(([name, score]) => `<div class="stat"><div class="stat-label">${name}</div><div class="stat-value">${score}<span class="detail"> / 5</span></div></div>`).join("")}</div>
+          ${panel("Manager feedback", `<p>${escapeHtml(rating.managerComment || "No written comments yet.")}</p><p class="detail">Last updated ${escapeHtml(rating.updatedAt.slice(0, 10))}</p>`, "Only you and your direct manager can access this rating.")}`;
+      } catch (error) {
+        if (String(error.message).includes("No manager rating")) {
+          content.innerHTML = `<section class="panel"><div class="empty"><strong>Your manager has not published a rating yet.</strong>Ratings are visible only to you and your direct manager.</div></section>`;
+        } else throw error;
+      }
+    }
+
+    async function renderRules() {
+      const rules = await api("/api/point-rules");
+      content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Shared award rules</h2><p class="panel-note">Changing a rule affects future awards for all employees; prior ledger entries are unchanged.</p></div></div>
+        ${table(["Achievement", "Points", "Actions"], rules.map(rule => `<tr><td>${escapeHtml(rule.category.replaceAll("_", " "))}</td><td class="points">${rule.points}</td><td><div class="actions">${actionButton("edit-rule", rule.category, "Change points")}</div></td></tr>`))}</section>`;
+    }
+
+    async function renderRewards() {
+      const [rewards, balance] = await Promise.all([api("/api/rewards"), api("/api/points/balance")]);
+      content.innerHTML = `<div class="cards"><div class="stat"><div class="stat-label">Available points</div><div class="stat-value">${balance.balance}</div></div></div>
+        <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Reward catalog</h2><p class="panel-note">A redemption deducts points immediately and creates a pending fulfillment request.</p></div>${state.user.role === "ADMIN" ? `<button class="primary" data-action="new-reward">Add reward</button>` : ""}</div>
+        ${table(["Reward", "Description", "Cost", "Stock", "Actions"], rewards.map(reward => `<tr><td><strong>${escapeHtml(reward.name)}</strong></td><td>${escapeHtml(reward.description)}</td>
+          <td class="points">${reward.cost} pts</td><td>${reward.inventory}</td><td><div class="actions">${state.user.role === "ADMIN" ? actionButton("edit-reward", reward.id, "Edit") : actionButton("redeem", reward.id, "Redeem", "primary", reward.inventory <= 0 || balance.balance < reward.cost ? "disabled" : "")}</div></td></tr>`), "No rewards are currently listed.")}</section>`;
+    }
+
+    async function renderRedemptions() {
+      const redemptions = await api("/api/redemptions");
+      content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Reward requests</h2><p class="panel-note">Fulfillment is recorded after the reward is delivered.</p></div></div>
+        ${table(["Employee", "Reward", "Points", "Requested", "Status", "Actions"], redemptions.map(item => `<tr><td>#${item.employeeId}</td><td>${escapeHtml(item.rewardName)}</td><td>${item.pointsCost}</td>
+          <td>${escapeHtml(item.requestedAt.slice(0, 10))}</td><td>${badge(item.status)}</td><td><div class="actions">${item.status === "PENDING" ? actionButton("fulfill-redemption", item.id, "Mark fulfilled", "primary") : ""}</div></td></tr>`), "No redemption requests yet.")}</section>`;
+    }
+
+    async function renderLeaderboard(period = "monthly") {
+      const entries = await api(`/api/leaderboard?period=${period}`);
+      content.innerHTML = `<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recognition leaderboard</h2><p class="panel-note">Ranks points awarded within the selected period. All employees use the same approved point rules.</p></div>
+        <select id="leaderboard-period" style="max-width:180px"><option value="weekly" ${period === "weekly" ? "selected" : ""}>This week</option><option value="monthly" ${period === "monthly" ? "selected" : ""}>This month</option><option value="yearly" ${period === "yearly" ? "selected" : ""}>This year</option><option value="all-time" ${period === "all-time" ? "selected" : ""}>All time</option></select></div>
+        ${table(["Rank", "Employee", "Points earned"], entries.map((entry, index) => `<tr><td>${index + 1}</td><td><strong>${escapeHtml(entry.name)}</strong></td><td class="points">${entry.points}</td></tr>`), "No recognition points have been awarded in this period.")}</section>`;
+    }
+
+    async function renderReport(period = "weekly") {
+      const report = await api(`/api/reports?period=${period}`);
+      const metrics = [["Tickets created", report.ticketsCreated], ["Tickets closed", report.ticketsClosed],
+        ["On-time closures", report.onTimeClosures], ["Points earned", report.pointsEarned],
+        ["Points redeemed", report.pointsRedeemed], ["Net points", report.netPoints]];
+      content.innerHTML = `<div class="panel-head"><div><h2 class="panel-title">${period[0].toUpperCase() + period.slice(1)} summary</h2><p class="panel-note">Ticket activity and point ledger totals for your reporting period.</p></div>
+        <select id="report-period" style="max-width:180px"><option value="weekly" ${period === "weekly" ? "selected" : ""}>Weekly</option><option value="monthly" ${period === "monthly" ? "selected" : ""}>Monthly</option><option value="yearly" ${period === "yearly" ? "selected" : ""}>Yearly</option></select></div>
+        <div class="cards">${metrics.map(([label, value]) => `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`).join("")}</div>`;
+    }
+
+    function openForm(title, fields, initial, onSubmit) {
+      document.querySelector("#modal-title").textContent = title;
+      const form = document.querySelector("#modal-form");
+      form.innerHTML = `<div class="form-grid">${fields.map(field => {
+        const value = initial[field.name] ?? field.default ?? "";
+        if (field.type === "checkbox") {
+          return `<label class="check-row wide"><input type="checkbox" name="${field.name}" ${value ? "checked" : ""}>${escapeHtml(field.label)}</label>`;
+        }
+        let input = "";
+        if (field.type === "textarea") input = `<textarea name="${field.name}" ${field.required ? "required" : ""} ${field.maxlength ? `maxlength="${field.maxlength}"` : ""}>${escapeHtml(value)}</textarea>`;
+        else if (field.type === "select") input = `<select name="${field.name}" ${field.required ? "required" : ""}>${field.options.map(option => `<option value="${escapeHtml(option.value)}" ${String(value) === String(option.value) ? "selected" : ""}>${escapeHtml(option.label)}</option>`).join("")}</select>`;
+        else input = `<input type="${field.type || "text"}" name="${field.name}" value="${escapeHtml(value)}" ${field.required ? "required" : ""} ${field.min != null ? `min="${field.min}"` : ""} ${field.max != null ? `max="${field.max}"` : ""} ${field.maxlength ? `maxlength="${field.maxlength}"` : ""} ${field.placeholder ? `placeholder="${escapeHtml(field.placeholder)}"` : ""}>`;
+        return `<div class="${field.wide ? "wide" : ""}"><label>${escapeHtml(field.label)}</label>${input}</div>`;
+      }).join("")}</div><p class="message" id="modal-message" role="status"></p><div class="form-actions"><button class="secondary" type="button" id="modal-cancel">Cancel</button><button class="primary" type="submit">Save</button></div>`;
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const payload = {};
+        for (const field of fields) {
+          const control = form.elements[field.name];
+          if (field.type === "checkbox") payload[field.name] = control.checked;
+          else if (field.type === "number") payload[field.name] = control.value === "" ? null : Number(control.value);
+          else if (field.type === "select" && field.valueType === "number") payload[field.name] = control.value === "" ? null : Number(control.value);
+          else payload[field.name] = control.value;
+        }
+        try {
+          const result = await onSubmit(payload);
+          modal.close();
+          if (result === "logout") {
+            await signOut(false);
+            return;
+          }
+          await showPage(state.page);
+        } catch (error) {
+          document.querySelector("#modal-message").textContent = error.message;
+        }
+      };
+      form.querySelector("#modal-cancel").onclick = () => modal.close();
+      modal.showModal();
+    }
+
+    function candidateFields() {
+      return [
+        { name: "fullName", label: "Full name", required: true, maxlength: 120 },
+        { name: "email", label: "Email", type: "email", required: true, maxlength: 254 },
+        { name: "phone", label: "Phone", maxlength: 40 },
+        { name: "targetRole", label: "Target role", required: true, maxlength: 120 },
+        { name: "location", label: "Location", maxlength: 120 },
+        { name: "experienceYears", label: "Years of experience", type: "number", min: 0, max: 60, default: 0 },
+        { name: "status", label: "Pipeline status", type: "select", required: true, default: "NEW", options: candidateStatuses.map(value => ({ value, label: value.replaceAll("_", " ") })) },
+        { name: "skills", label: "Skills", wide: true, maxlength: 500 },
+        { name: "notes", label: "Notes", type: "textarea", wide: true, maxlength: 2000 }
+      ];
+    }
+
+    async function startCandidateForm(id = null) {
+      let initial = { status: "NEW", experienceYears: 0 };
+      if (id) initial = await api(`/api/candidates/${id}`);
+      openForm(id ? "Edit candidate" : "Add candidate", candidateFields(), initial, async payload => {
+        await api(id ? `/api/candidates/${id}` : "/api/candidates", { method: id ? "PUT" : "POST", body: payload });
+      });
+    }
+
+    async function startEmployeeForm(id = null) {
+      const employees = await api("/api/employees");
+      const managers = employees.filter(item => item.role === "MANAGER" && item.id !== id);
+      let initial = { role: "EMPLOYEE", active: true };
+      if (id) initial = await api(`/api/employees/${id}`);
+      const managerOptions = [{ value: "", label: "No manager" }, ...managers.map(item => ({ value: item.id, label: item.fullName }))];
+      const fields = [
+        { name: "fullName", label: "Full name", required: true, maxlength: 120 },
+        { name: "email", label: "Work email", type: "email", required: true, maxlength: 254 },
+        { name: "title", label: "Job title", required: true, maxlength: 120 },
+        { name: "role", label: "Role", type: "select", required: true, options: ["EMPLOYEE", "MANAGER"].map(value => ({ value, label: value })) },
+        { name: "managerId", label: "Direct manager", type: "select", valueType: "number", options: managerOptions },
+        ...(id ? [{ name: "active", label: "Account active", type: "checkbox", wide: true }, { name: "password", label: "New password (optional)", type: "password", maxlength: 200 }] :
+          [{ name: "password", label: "Temporary password (10+ characters)", type: "password", required: true, maxlength: 200 }])
+      ];
+      openForm(id ? "Edit employee" : "Create employee", fields, initial, async payload => {
+        await api(id ? `/api/employees/${id}` : "/api/employees", { method: id ? "PUT" : "POST", body: payload });
+      });
+    }
+
+    async function startTicketForm() {
+      const employees = await api("/api/employees");
+      const fields = [
+        { name: "title", label: "Ticket title", required: true, maxlength: 160 },
+        { name: "description", label: "Description", type: "textarea", wide: true, maxlength: 2000 },
+        { name: "assignedTo", label: "Assign to", type: "select", required: true, valueType: "number", options: employees.map(item => ({ value: item.id, label: `${item.fullName} (${item.role})` })) },
+        { name: "dueDate", label: "Due date", type: "date" }
+      ];
+      openForm("Assign a ticket", fields, { assignedTo: state.user.id }, async payload => {
+        await api("/api/tickets", { method: "POST", body: payload });
+      });
+    }
+
+    function startAchievementForm() {
+      const fields = [
+        { name: "type", label: "Achievement", type: "select", required: true, options: achievementTypes.map(value => ({ value, label: value.replaceAll("_", " ") })) },
+        { name: "details", label: "What did you accomplish?", type: "textarea", required: true, wide: true, maxlength: 500 },
+        { name: "evidence", label: "Evidence link or reference", wide: true, maxlength: 500, placeholder: "URL, certificate ID, ticket ID..." }
+      ];
+      openForm("Submit achievement for review", fields, {}, async payload => {
+        await api("/api/achievements", { method: "POST", body: payload });
+      });
+    }
+
+    function startRatingForm(employeeId, current = {}) {
+      const fields = [
+        ...[["quality", "Quality"], ["reliability", "Reliability"], ["communication", "Communication"], ["delivery", "Delivery"]]
+          .map(([name, label]) => ({ name, label: `${label} (1-5)`, type: "number", required: true, min: 1, max: 5 })),
+        { name: "managerComment", label: "Manager feedback", type: "textarea", wide: true, maxlength: 1000 }
+      ];
+      openForm("Update private employee rating", fields, current, async payload => {
+        await api(`/api/ratings/${employeeId}`, { method: "PUT", body: payload });
+      });
+    }
+
+    function startRewardForm(id = null, initial = {}) {
+      const fields = [
+        { name: "name", label: "Reward name", required: true, maxlength: 120 },
+        { name: "cost", label: "Points cost", type: "number", required: true, min: 1 },
+        { name: "inventory", label: "Available quantity", type: "number", required: true, min: 0 },
+        { name: "description", label: "Description", type: "textarea", wide: true, maxlength: 1000 },
+        { name: "active", label: "Available for redemption", type: "checkbox", wide: true }
+      ];
+      openForm(id ? "Edit reward" : "Add reward", fields, initial, async payload => {
+        await api(id ? `/api/rewards/${id}` : "/api/rewards", { method: id ? "PUT" : "POST", body: payload });
+      });
+    }
+
+    document.querySelector("#login-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(event.currentTarget));
+      const message = document.querySelector("#login-message");
+      message.textContent = "";
+      try {
+        const result = await api("/api/login", { method: "POST", body: values });
+        state.token = result.token;
+        sessionStorage.setItem("smartwork-token", result.token);
+        await enterApp(result.employee);
+      } catch (error) { message.textContent = error.message; }
+    });
+
+    document.querySelector("#navigation").addEventListener("click", event => {
+      const button = event.target.closest("[data-page]");
+      if (button) showPage(button.dataset.page);
+    });
+
+    document.querySelector("#logout-button").addEventListener("click", () => signOut());
+    document.querySelector("#password-button").addEventListener("click", () => {
+      openForm("Change password", [
+        { name: "currentPassword", label: "Current password", type: "password", required: true, maxlength: 200 },
+        { name: "newPassword", label: "New password (10+ characters)", type: "password", required: true, maxlength: 200 }
+      ], {}, async payload => {
+        await api("/api/me/password", { method: "POST", body: payload });
+        return "logout";
+      });
+    });
+    document.querySelector("#modal-close").addEventListener("click", () => modal.close());
+    content.addEventListener("change", event => {
+      if (event.target.id === "leaderboard-period") renderLeaderboard(event.target.value).catch(error => content.innerHTML = errorPanel(error));
+      if (event.target.id === "report-period") renderReport(event.target.value).catch(error => content.innerHTML = errorPanel(error));
+    });
+
+    content.addEventListener("click", async event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const id = button.dataset.id;
+      const action = button.dataset.action;
+      try {
+        if (action === "new-candidate") await startCandidateForm();
+        else if (action === "edit-candidate") await startCandidateForm(Number(id));
+        else if (action === "delete-candidate") {
+          if (confirm("Delete this candidate record?")) await api(`/api/candidates/${id}`, { method: "DELETE" });
+          await showPage(state.page);
+        } else if (action === "new-employee") await startEmployeeForm();
+        else if (action === "edit-employee") await startEmployeeForm(Number(id));
+        else if (action === "deactivate-employee") {
+          if (confirm("Deactivate this employee account?")) await api(`/api/employees/${id}`, { method: "DELETE" });
+          await showPage(state.page);
+        } else if (action === "new-ticket") await startTicketForm();
+        else if (action === "save-ticket-status") {
+          const status = content.querySelector(`.ticket-status[data-id="${CSS.escape(id)}"]`).value;
+          const current = await api("/api/tickets");
+          const ticket = current.find(item => item.id === Number(id));
+          const body = state.user.role === "EMPLOYEE" ? { status } : { ...ticket, status };
+          await api(`/api/tickets/${id}`, { method: "PUT", body });
+          await showPage(state.page);
+        } else if (action === "new-achievement") startAchievementForm();
+        else if (action === "approve-achievement" || action === "reject-achievement") {
+          const note = prompt("Optional verification note:") || "";
+          await api(`/api/achievements/${id}/review`, { method: "POST", body: { approved: action === "approve-achievement", note } });
+          await showPage(state.page);
+        } else if (action === "edit-rating") {
+          let current = {};
+          try { current = await api(`/api/ratings/${id}`); } catch (_) { /* first rating for this employee */ }
+          startRatingForm(Number(id), current);
+        } else if (action === "edit-rule") {
+          const rules = await api("/api/point-rules");
+          const current = rules.find(rule => rule.category === id);
+          openForm(`Set ${id.replaceAll("_", " ").toLowerCase()} points`,
+            [{ name: "points", label: "Points for every approved occurrence", type: "number", min: 0, max: 10000, required: true }],
+            current, async payload => {
+              await api(`/api/point-rules/${id}`, { method: "PUT", body: payload });
+            });
+
+        } else if (action === "new-reward") startRewardForm();
+        else if (action === "edit-reward") {
+          const rewards = await api("/api/rewards");
+          startRewardForm(Number(id), rewards.find(reward => reward.id === Number(id)));
+        } else if (action === "redeem") {
+          if (confirm("Redeem this item? Points will be deducted and an admin will fulfill the request.")) {
+            await api("/api/redemptions", { method: "POST", body: { rewardId: Number(id) } });
+            await showPage(state.page);
+          }
+        } else if (action === "fulfill-redemption") {
+          if (confirm("Mark this reward as delivered?")) {
+            await api(`/api/redemptions/${id}/fulfill`, { method: "POST", body: {} });
+            await showPage(state.page);
+          }
+        }
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    content.addEventListener("submit", event => {
+      if (event.target.id !== "candidate-filters") return;
+      event.preventDefault();
+      const params = new URLSearchParams(new FormData(event.target));
+      for (const [key, value] of [...params.entries()]) if (!value) params.delete(key);
+      renderCandidates(params.toString()).catch(error => content.innerHTML = errorPanel(error));
+    });
+
+    async function initialize() {
+      if (!state.token) return;
+      try {
+        state.user = await api("/api/me");
+        await enterApp(state.user);
+      } catch (_) {
+        sessionStorage.removeItem("smartwork-token");
+        state.token = null;
+      }
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
