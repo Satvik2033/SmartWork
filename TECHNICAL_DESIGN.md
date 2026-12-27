@@ -39,7 +39,7 @@ The file-backed DAO is an intentionally small local/demo persistence choice, not
 | Ratings | Only the employee and that employee's direct manager can read a rating; only the direct manager can write it. The admin role does not bypass this privacy rule. |
 | Points/rewards | Point rules are global by category. Reward redemption checks balance and inventory, writes a debit, and queues fulfillment. |
 
-Passwords are salted and derived with PBKDF2-HMAC-SHA256. Request bodies are bounded; input is validated; common client errors return 4xx JSON. The server sets `nosniff`, `no-store`, and `same-origin` referrer headers. There is no CORS configuration because the UI is served from the same origin.
+Passwords are salted and derived with PBKDF2-HMAC-SHA256. Password changes revoke the employee's active sessions. Request bodies are bounded; input is validated; common client errors return 4xx JSON. The server binds only to IPv4 loopback and sets `nosniff`, `no-store`, and `same-origin` referrer headers. There is no CORS configuration because the UI is served from the same origin. This prototype does not encrypt candidate/employee files at rest; protect the local data directory with OS access controls.
 
 ## API outline
 

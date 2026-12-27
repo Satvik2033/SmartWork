@@ -141,7 +141,7 @@
       <input id="login-password" name="password" type="password" autocomplete="current-password" required>
       <button class="primary full" type="submit">Sign in</button>
       <p class="message" id="login-message" role="status" aria-live="polite"></p>
-      <div class="login-hint">First run: <strong>admin@smartwork.local</strong> / <strong>ChangeMe123!</strong><br>Change the default password using the <code>ADMIN_PASSWORD</code> environment variable before startup.</div>
+      <div class="login-hint">Use the account details provided by your system administrator. Change your initial password after your first sign-in.</div>
     </form>
   </section>
 
@@ -332,7 +332,9 @@
       const top = leaderboard.slice(0, 5).map((entry, index) =>
         `<tr><td>${index + 1}</td><td>${escapeHtml(entry.name)}</td><td class="points">${entry.points}</td></tr>`);
       content.innerHTML = `<div class="cards">${stats.map(([label, value]) => `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`).join("")}</div>
-        <div class="split">${panel("My assigned tickets", table(["Ticket", "Due", "Status"], tickets.slice(0, 5).map(ticket =>
+        <div class="split">${panel(state.user.role === "ADMIN" ? "Organization tickets"
+          : state.user.role === "MANAGER" ? "Team tickets" : "My assigned tickets",
+          table(["Ticket", "Due", "Status"], tickets.slice(0, 5).map(ticket =>
           `<tr><td>${escapeHtml(ticket.title)}</td><td>${escapeHtml(ticket.dueDate || "—")}</td><td>${badge(ticket.status)}</td></tr>`), "No tickets assigned."))}
           ${panel("Monthly leaderboard", table(["Rank", "Employee", "Points"], top), "Points shown are earned awards; redemptions do not reduce leaderboard standings.")}</div>`;
     }

@@ -83,7 +83,11 @@ public final class ErpService {
         if (password == null || password.length() < 10) {
             throw new IllegalArgumentException("Initial administrator password must be at least 10 characters");
         }
-        if (employees.findByEmail(normalizedEmail).isPresent()) {
+        Optional<Employee> existing = employees.findByEmail(normalizedEmail);
+        if (existing.isPresent() && existing.get().role() != Role.ADMIN) {
+            throw new IllegalStateException("ADMIN_EMAIL already belongs to a non-administrator account");
+        }
+        if (existing.isPresent()) {
             return;
         }
         Credentials credentials = PasswordHasher.create(password);
@@ -130,6 +134,7 @@ public final class ErpService {
         employees.save(new Employee(actor.id(), actor.fullName(), actor.email(), actor.title(),
                 actor.role(), actor.managerId(), actor.active(), credentials.salt(),
                 credentials.hash(), actor.createdAt()));
+        sessions.revokeEmployee(actor.id());
     }
 
     public List<Candidate> searchCandidates(Employee actor, CandidateStatus status, String text,
@@ -196,6 +201,18 @@ public final class ErpService {
         return filterEmployees(team, text);
     }
 
+    public Employee getEmployee(Employee actor, long id) {
+        Employee employee = employees.findById(id).orElseThrow(() -> notFound("Employee was not found"));
+        if (actor.role() == Role.ADMIN || actor.id() == id) {
+            return employee;
+        }
+        if (actor.role() == Role.MANAGER) {
+            requireDirectReport(actor, id);
+            return employee;
+        }
+        throw forbidden("Employees may only view their own account");
+    }
+
     public Employee createEmployee(Employee actor, EmployeeInput input) {
         requireRole(actor, Role.ADMIN);
         validateEmployee(input, true);
@@ -203,7 +220,7 @@ public final class ErpService {
         validateManager(input.managerId());
         Credentials credentials = PasswordHasher.create(input.password());
         Employee employee = new Employee(employees.nextId(), clean(input.fullName()), email(input.email()),
-                clean(input.title()), input.role(), input.managerId(), true, credentials.salt(),
+                clean(input.title()), input.role(), input.managerId(), input.active(), credentials.salt(),
                 credentials.hash(), Instant.now());
         employees.save(employee);
         return employee;
@@ -221,9 +238,9 @@ public final class ErpService {
         if (input.managerId() != null && input.managerId() == id) {
             throw badRequest("An employee cannot be their own manager");
         }
-        if (existing.role() == Role.MANAGER && input.role() != Role.MANAGER
+        if (existing.role() == Role.MANAGER && (input.role() != Role.MANAGER || !input.active())
                 && !employees.findByManager(id).isEmpty()) {
-            throw badRequest("Reassign this manager's direct reports before changing their role");
+            throw badRequest("Reassign this manager's direct reports before deactivating or changing their role");
         }
         String salt = existing.passwordSalt();
         String hash = existing.passwordHash();
@@ -553,9 +570,6 @@ public final class ErpService {
     }
 
     private void initializePointRules() {
-        if (!pointRules.findAll().isEmpty()) {
-            return;
-        }
         Map<String, Integer> defaults = Map.of(
                 "CERTIFICATION", 100,
                 "EXTRA_TICKET", 40,
@@ -564,7 +578,13 @@ public final class ErpService {
                 "MANAGER_APPRECIATION", 25,
                 "TICKET_CLOSED", 10
         );
-        defaults.forEach((category, points) -> pointRules.save(new PointRule(category, points)));
+        Set<String> existing = pointRules.findAll().stream().map(PointRule::category)
+                .collect(java.util.stream.Collectors.toSet());
+        defaults.forEach((category, points) -> {
+            if (!existing.contains(category)) {
+                pointRules.save(new PointRule(category, points));
+            }
+        });
     }
 
     private void validateCandidate(CandidateInput input) {

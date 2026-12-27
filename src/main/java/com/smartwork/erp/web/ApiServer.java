@@ -53,7 +53,7 @@ public final class ApiServer {
     public ApiServer(ErpService service, Path webRoot, int port) throws IOException {
         this.service = service;
         this.webRoot = webRoot;
-        server = HttpServer.create(new InetSocketAddress(port), 0);
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         server.createContext("/", this::handle);
     }
 
@@ -211,6 +211,8 @@ public final class ApiServer {
 
     private void employee(HttpExchange exchange, String method, Employee actor, long id) throws IOException {
         switch (method) {
+            case "GET" -> sendJson(exchange, 200,
+                    employeeView(service.getEmployee(actor, id)));
             case "PUT" -> sendJson(exchange, 200,
                     employeeView(service.updateEmployee(actor, id, employeeInput(body(exchange), false))));
             case "DELETE" -> {
@@ -469,7 +471,8 @@ public final class ApiServer {
         if (value == null) {
             return defaultValue;
         }
-        if (value instanceof Number number && number.longValue() >= Integer.MIN_VALUE
+        if (value instanceof Number number && number.doubleValue() == number.longValue()
+                && number.longValue() >= Integer.MIN_VALUE
                 && number.longValue() <= Integer.MAX_VALUE) {
             return number.intValue();
         }
@@ -495,7 +498,8 @@ public final class ApiServer {
         if (value == null) {
             return null;
         }
-        if (value instanceof Number number && number.longValue() > 0) {
+        if (value instanceof Number number && number.doubleValue() == number.longValue()
+                && number.longValue() > 0) {
             return number.longValue();
         }
         throw new ServiceException(400, field + " must be a positive integer or null");

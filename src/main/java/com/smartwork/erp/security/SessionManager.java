@@ -49,6 +49,10 @@ public final class SessionManager {
         sessions.remove(token);
     }
 
+    public void revokeEmployee(long employeeId) {
+        sessions.entrySet().removeIf(entry -> entry.getValue().employeeId() == employeeId);
+    }
+
     private record Session(long employeeId, Instant expiresAt) {
     }
 }

@@ -111,13 +111,16 @@ public final class ErpServiceTest {
                 "Casey Manager", "casey@example.test", "Product Manager",
                 Role.MANAGER, null, true, "ManagerPassword123"));
 
-        check(service.login("jamie@example.test", "EmployeePassword123").employee().id() == employee.id(),
+        ErpService.LoginResult firstLogin = service.login("jamie@example.test", "EmployeePassword123");
+        check(firstLogin.employee().id() == employee.id(),
                 "Employee login verifies password hashes");
         expect(401, () -> service.login("jamie@example.test", "wrong-password"));
         service.changePassword(employee, "EmployeePassword123", "NewEmployeePass123");
         expect(401, () -> service.login("jamie@example.test", "EmployeePassword123"));
         check(service.login("jamie@example.test", "NewEmployeePass123").employee().id() == employee.id(),
                 "Employees can rotate their own password");
+        check(service.resolveSession(firstLogin.token()).isEmpty(),
+                "Password rotation revokes active sessions");
 
         Ticket ticket = service.createTicket(admin, new TicketInput(
                 "Ship the release", "Complete release checklist", employee.id(), LocalDate.now()));
@@ -224,6 +227,14 @@ public final class ErpServiceTest {
                             + "\"managerId\":" + managerId + ","
                             + "\"password\":\"EmployeePassword123\"}");
             check(employeeResponse.statusCode() == 201, "Admin can create an employee account");
+            long employeeId = ((Number) Json.object(Json.parse(employeeResponse.body())).get("id")).longValue();
+            HttpResponse<String> employeeView = send(client,
+                    base + "/api/employees/" + employeeId,
+                    "GET", adminToken, null);
+            check(employeeView.statusCode() == 200,
+                    "Employee detail GET returned " + employeeView.statusCode() + ": " + employeeView.body());
+            check(!employeeView.body().contains("passwordHash"),
+                    "Employee views must not expose credential hashes");
             HttpResponse<String> employeeLogin = send(client, base + "/api/login", "POST", null,
                     "{\"email\":\"employee-api@example.test\",\"password\":\"EmployeePassword123\"}");
             String employeeToken = (String) Json.object(Json.parse(employeeLogin.body())).get("token");

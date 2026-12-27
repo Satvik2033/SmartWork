@@ -24,6 +24,6 @@ public final class Application {
         ApiServer server = new ApiServer(service, Path.of("."), port);
         Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
         server.start();
-        LOGGER.info("SmartWork ERP listening on http://localhost:" + port);
+        LOGGER.info("SmartWork ERP listening on http://127.0.0.1:" + port);
     }
 }
